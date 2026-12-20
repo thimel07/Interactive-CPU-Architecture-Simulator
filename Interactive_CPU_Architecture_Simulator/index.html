@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive CPU Architecture Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">CPU</div>
+      <div><h1>CPU Architecture Simulator</h1><p>Interactive learning environment</p></div>
+    </div>
+    <div class="status"><span class="status-dot"></span><span id="systemStatus">Ready</span></div>
+  </header>
+
+  <main class="container">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">COMPUTER ARCHITECTURE PROJECT</p>
+        <h2>Understand how a CPU executes instructions.</h2>
+        <p class="intro-copy">Write simple assembly-like instructions and observe registers, memory, ALU operations, and the Fetch–Decode–Execute cycle.</p>
+      </div>
+      <div class="intro-chip"><span>8</span><small>Registers</small><span>256</span><small>Memory cells</small></div>
+    </section>
+
+    <section class="toolbar panel">
+      <div class="toolbar-left">
+        <button id="stepBtn" class="btn btn-primary">Step</button>
+        <button id="runBtn" class="btn btn-success">Run Program</button>
+        <button id="resetBtn" class="btn btn-secondary">Reset</button>
+      </div>
+      <div class="toolbar-right">
+        <span class="small-label">Program status</span>
+        <strong id="programStatus">Not started</strong>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel editor-panel">
+        <div class="panel-heading"><div><p class="eyebrow">01 / PROGRAM</p><h3>Instruction Editor</h3></div><span class="tag">Assembly-like</span></div>
+        <p class="helper">One instruction per line. Lines starting with <code>#</code> are comments.</p>
+        <textarea id="programInput" spellcheck="false" aria-label="Program instructions"># Example CPU program
+LOAD R1, 10
+LOAD R2, 5
+ADD R3, R1, R2
+SUB R4, R1, R2
+AND R5, R1, R2
+OR R6, R1, R2
+STORE R3, 100
+LOAD R7, 100</textarea>
+        <div class="editor-footer"><span id="lineCount">8 instructions</span><button id="loadExampleBtn" class="text-btn">Load example</button></div>
+        <div class="instruction-help">
+          <strong>Supported instructions</strong>
+          <p><code>LOAD R1, 10</code> · <code>MOV R1, R2</code> · <code>ADD R3, R1, R2</code></p>
+          <p><code>SUB</code> · <code>AND</code> · <code>OR</code> · <code>XOR</code> · <code>NOT</code></p>
+          <p><code>STORE R1, 100</code> · <code>LOADM R1, 100</code></p>
+        </div>
+      </div>
+
+      <div class="panel cycle-panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / CONTROL UNIT</p><h3>Instruction Cycle</h3></div><span class="tag tag-purple">Live state</span></div>
+        <div class="cycle-track">
+          <div class="cycle-step" id="cycleFetch"><span>1</span><b>Fetch</b><small>Get instruction</small></div>
+          <div class="cycle-arrow">›</div>
+          <div class="cycle-step" id="cycleDecode"><span>2</span><b>Decode</b><small>Understand it</small></div>
+          <div class="cycle-arrow">›</div>
+          <div class="cycle-step" id="cycleExecute"><span>3</span><b>Execute</b><small>Perform action</small></div>
+          <div class="cycle-arrow">›</div>
+          <div class="cycle-step" id="cycleStore"><span>4</span><b>Store</b><small>Save result</small></div>
+        </div>
+        <div class="current-instruction">
+          <span class="small-label">CURRENT INSTRUCTION</span>
+          <code id="currentInstruction">Waiting for execution...</code>
+        </div>
+        <div class="metrics">
+          <div class="metric"><small>Program Counter (PC)</small><strong id="pcValue">0</strong></div>
+          <div class="metric"><small>Instructions completed</small><strong id="completedValue">0</strong></div>
+          <div class="metric"><small>ALU last result</small><strong id="aluValue">—</strong></div>
+        </div>
+        <div class="log-wrap">
+          <div class="log-heading"><strong>Execution Log</strong><button id="clearLogBtn" class="text-btn">Clear</button></div>
+          <div id="executionLog" class="execution-log"><div class="log-empty">Execution details will appear here.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel registers-panel">
+      <div class="panel-heading"><div><p class="eyebrow">03 / CPU DATA</p><h3>General Purpose Registers</h3></div><span class="tag">32-bit values</span></div>
+      <div id="registerGrid" class="register-grid"></div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">04 / ARITHMETIC LOGIC UNIT</p><h3>ALU Monitor</h3></div><span class="tag tag-green">Calculation unit</span></div>
+        <div class="alu-display">
+          <div><small>Operation</small><strong id="aluOperation">—</strong></div>
+          <div><small>Input A</small><strong id="aluA">—</strong></div>
+          <div><small>Input B</small><strong id="aluB">—</strong></div>
+          <div><small>Output</small><strong id="aluOutput">—</strong></div>
+        </div>
+        <p class="helper">The ALU performs arithmetic and logical operations during instruction execution.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><div><p class="eyebrow">05 / MAIN MEMORY</p><h3>Memory Viewer</h3></div><span class="tag">256 addresses</span></div>
+        <div class="memory-controls"><label for="memoryAddress">Address</label><input id="memoryAddress" type="number" min="0" max="255" value="100"><button id="viewMemoryBtn" class="btn btn-secondary btn-small">View</button></div>
+        <div class="memory-result"><small>Stored value at address <b id="memoryAddressLabel">100</b></small><strong id="memoryValue">0</strong></div>
+        <p class="helper">Use <code>STORE R1, 100</code> to write and <code>LOADM R1, 100</code> to read memory.</p>
+      </div>
+    </section>
+
+    <footer>Interactive CPU Architecture Simulator <span>·</span> Built with HTML, CSS & JavaScript</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
