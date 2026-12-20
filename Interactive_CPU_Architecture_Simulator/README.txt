@@ -1,5 +1,4 @@
 INTERACTIVE CPU ARCHITECTURE SIMULATOR
-=======================================
 
 Technology:
 - HTML
